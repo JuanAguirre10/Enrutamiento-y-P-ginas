@@ -88,7 +88,7 @@ GET https://rickandmortyapi.com/api/character?name=rick → búsqueda por nombre
 | Ruta | Estrategia | Detalle técnico |
 |---|---|---|
 | `/rickandmorty` | SSG | `cache: "force-cache"` — estático permanente hasta el próximo build |
-| `/rickandmorty/[id]` | ISR + SSG | `generateStaticParams` pre-genera todos los personajes; `next: { revalidate: 864000 }` (10 días) |
+| `/rickandmorty/[id]` | ISR + SSG | `generateStaticParams` pre-genera los primeros 20 en build; `dynamicParams = true` + `next: { revalidate: 864000 }` genera el resto bajo demanda (10 días) |
 | `/rickandmorty/search` | CSR | `'use client'` + `useState` + `useEffect` |
 
 ### Funcionalidades
@@ -110,7 +110,7 @@ GET https://rickandmortyapi.com/api/character?name=rick → búsqueda por nombre
 | Página | Estrategia | Por qué |
 |---|---|---|
 | Lista `/rickandmorty` | SSG (`force-cache`) | La lista de personajes no cambia entre episodios; servirla estática es lo más eficiente. No necesita revalidación periódica. |
-| Detalle `/rickandmorty/[id]` | ISR (10 días) | Los datos de cada personaje son estables pero podrían actualizarse si sale una nueva temporada. 10 días es un balance razonable sin re-fetches innecesarios. |
+| Detalle `/rickandmorty/[id]` | ISR (10 días) | Los datos de cada personaje son estables pero podrían actualizarse con nuevas temporadas. Se pre-generan los primeros 20 en build time; los 800+ restantes se crean en la primera visita gracias a `dynamicParams = true`, evitando rate-limit de la API en Vercel. |
 | Búsqueda `/rickandmorty/search` | CSR | La búsqueda depende del input del usuario en tiempo real; no se puede pre-generar ni cachear en el servidor. Requiere `useState`/`useEffect` en el cliente. |
 
 ---

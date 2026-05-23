@@ -31,24 +31,22 @@ async function getCharacter(id: string): Promise<RickAndMortyCharacter> {
   return res.json();
 }
 
+// Permite que IDs no pre-generados se sirvan bajo demanda (ISR en primera visita)
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  // SSG — pre-genera rutas para todos los personajes en build time
-  const allIds: { id: string }[] = [];
-  let url: string | null = "https://rickandmortyapi.com/api/character";
-
-  while (url) {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) break;
-      const data: RickAndMortyResponse = await res.json();
-      data.results.forEach((c) => allIds.push({ id: String(c.id) }));
-      url = data.info.next;
-    } catch {
-      break;
-    }
+  // Pre-genera solo la primera página (20 personajes) en build time para
+  // no exceder el rate-limit de la API en Vercel.
+  // El resto de los 800+ personajes se genera en la primera visita gracias
+  // a dynamicParams = true + revalidate de 10 días (ISR).
+  try {
+    const res = await fetch("https://rickandmortyapi.com/api/character?page=1");
+    if (!res.ok) return [];
+    const data: RickAndMortyResponse = await res.json();
+    return data.results.map((c) => ({ id: String(c.id) }));
+  } catch {
+    return [];
   }
-
-  return allIds;
 }
 
 export async function generateMetadata({ params }: CharacterPageProps): Promise<Metadata> {
