@@ -4,9 +4,9 @@ import { Pokemon, PokemonListResponse } from '@/types/pokemon';
 import Image from 'next/image';
 
 interface PokemonPageProps {
-  params: {
+  params: Promise<{
     name: string;
-  };
+  }>;
 }
 
 async function getPokemon(name: string): Promise<Pokemon> {
